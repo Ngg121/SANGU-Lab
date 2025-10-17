@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+import sys
+import string
+from collections import Counter
+
+ALPHABET = string.ascii_lowercase
+COMMON_WORDS = {
+    "the","and","that","have","for","not","with","you","this","but","his","from",
+    "they","say","her","she","will","one","all","would","there","their","what",
+    "so","up","out","if","about","who","get","which","go","me","when","make","can",
+    "like","time","no","just","him","know","take","people","into","year","your",
+    "good","some","could","them","see","other","than","then","now","look","only",
+    "come","its","over","think","also","back","after","use","two","how","our","work",
+    "first","well","way","even","new","want","because","any","these","give","day",
+    "most","us","quick","brown","fox","jumps","lazy","dog"
+}
+
+def caesar_shift(text: str, shift: int) -> str:
+    out = []
+    for ch in text:
+        if ch.isalpha():
+            lower = ch.lower()
+            idx = ALPHABET.index(lower)
+            new = ALPHABET[(idx - shift) % 26]
+            out.append(new.upper() if ch.isupper() else new)
+        else:
+            out.append(ch)
+    return ''.join(out)
+
+def frequency_analysis(text: str) -> Counter:
+    return Counter(c.lower() for c in text if c.isalpha())
+
+def word_score(candidate: str) -> int:
+    words = [w.strip(string.punctuation).lower() for w in candidate.split()]
+    score = 0
+    for w in words:
+        if w in COMMON_WORDS:
+            score += 3
+        if len(w) <= 1 and w not in {"a","i",""}:
+            score -= 1
+    alpha_frac = sum(c.isalpha() for c in candidate) / max(1, len(candidate))
+    score += int(alpha_frac * 2)
+    return score
+
+def crack_caesar(ciphertext: str):
+    freqs = frequency_analysis(ciphertext)
+    candidates = []
+    for shift in range(26):
+        plain = caesar_shift(ciphertext, shift)
+        score = word_score(plain)
+        candidates.append((shift, score, plain))
+    candidates.sort(key=lambda x: x[1], reverse=True)
+    best_shift, best_score, best_plain = candidates[0]
+    # Print best guess and a short list of top candidates
+    print(best_plain)
+    # If the top candidates tie or are close, also print alternatives for manual check
+    top_scores = [c for c in candidates if c[1] >= best_score - 1][:5]
+    if len(top_scores) > 1:
+        print("\n# Top candidates (shift:score -> plaintext):")
+        for s, sc, p in top_scores:
+            print(f"{s:2}:{sc:2} -> {p}")
+
+if __name__ == "__main__":
+    if len(sys.argv) >= 2:
+        ciphertext = " ".join(sys.argv[1:])
+    else:
+        ciphertext = "Hvs Eiwqy Pfckb Tcl Xiadg Cjsf Hvs Zonm Rcu."
+    crack_caesar(ciphertext)

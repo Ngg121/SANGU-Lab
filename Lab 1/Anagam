@@ -1,0 +1,41 @@
+import string
+
+def caesar_shift(text: str, shift: int) -> str:
+    alphabet = string.ascii_lowercase
+    out = []
+    for ch in text:
+        if ch.isalpha():
+            i = alphabet.index(ch.lower())
+            new = alphabet[(i - shift) % 26]
+            out.append(new.upper() if ch.isupper() else new)
+        else:
+            out.append(ch)
+    return ''.join(out)
+
+cipher = "mznxpz"
+candidates = [(s, caesar_shift(cipher, s)) for s in range(26)]
+for s, p in candidates:
+    print(f"shift={s:2} -> {p}")
+
+
+
+
+from collections import Counter
+
+decrypted = "rescue"
+candidate = "secure"
+assert Counter(decrypted) == Counter(candidate)
+print("Passphrase:", candidate)
+
+
+
+
+
+import base64
+
+b64 = "Jw0KBlIMAEUXHRdFKyoxVRENEgkPEBwCFkQ="
+key = b"secure"
+
+cipher_bytes = base64.b64decode(b64)
+plain_bytes = bytes(cb ^ key[i % len(key)] for i, cb in enumerate(cipher_bytes))
+print(plain_bytes.decode("utf-8"))
